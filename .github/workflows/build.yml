@@ -35,7 +35,7 @@ jobs:
                     JF_GIT_OWNER: ${{ github.repository_owner }}
                     JF_GIT_REPO: ${{ github.event.repository.name }}
                     JF_GIT_BASE_BRANCH: ${{ github.head_ref || github.ref_name }}
-                    JF_PROJECT_KEY: wbg
+                    JF_PROJECT_KEY: demo
                 run: frogbot scan-repository
     pre-commit:
         name: Pre-commit check
@@ -77,7 +77,7 @@ jobs:
                 env:
                     JF_URL: ${{ secrets.FROGBOT_URL }}
                     JF_ACCESS_TOKEN: ${{ secrets.FROGBOT_ACCESS_TOKEN }}
-                    JF_PROJECT: wbg
+                    JF_PROJECT: demo
                 with:
                     disable-auto-build-publish: true
             -   name: Configure Maven resolution
@@ -85,17 +85,17 @@ jobs:
                 shell: bash
                 run: |
                     jf mvn-config \
-                      --repo-resolve-releases wbg-maven-remote \
-                      --repo-resolve-snapshots wbg-maven-remote
+                      --repo-resolve-releases demo-maven \
+                      --repo-resolve-snapshots demo-maven
             -   name: Configure Maven resolution and deployment
                 if: matrix.os == 'ubuntu-latest'
                 shell: bash
                 run: |
                     jf mvn-config \
-                      --repo-resolve-releases wbg-maven-remote \
-                      --repo-resolve-snapshots wbg-maven-remote \
-                      --repo-deploy-releases wbg-maven-local \
-                      --repo-deploy-snapshots wbg-maven-local
+                      --repo-resolve-releases demo-maven \
+                      --repo-resolve-snapshots demo-maven \
+                      --repo-deploy-releases demo-maven \
+                      --repo-deploy-snapshots demo-maven
             -   name: Verify on this OS
                 if: matrix.os != 'ubuntu-latest'
                 shell: bash
