@@ -146,4 +146,3 @@ jobs:
                     JF_PROJECT_KEY: demo
                     JFROG_CLI_LOG_LEVEL: DEBUG
                 run: frogbot scan-repository
-                run: jf build-scan
