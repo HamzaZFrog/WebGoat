@@ -21,6 +21,13 @@ jobs:
         steps:
             -   name: Checkout git repository
                 uses: actions/checkout@v7
+            -   name: Set up JDK
+                uses: ./.github/actions/java-setup
+                with:
+                    cache: 'maven'
+            -   name: Resolve Maven dependencies (populate ~/.m2 for Frogbot)
+                shell: bash
+                run: mvn -B dependency:resolve
             -   name: Install Frogbot
                 run: |
                     curl -fsSL -o "$RUNNER_TEMP/frogbot" "https://releases.jfrog.io/artifactory/frogbot/v3/3.7.0/frogbot-linux-amd64/frogbot"
@@ -115,34 +122,3 @@ jobs:
                 if: matrix.os == 'ubuntu-latest'
                 shell: bash
                 run: jf build-scan
-            -   name: Show what the Maven build left in the local repository
-                if: matrix.os == 'ubuntu-latest'
-                shell: bash
-                run: |
-                    # Diagnostic: is the Spring Boot parent chain available locally after the build?
-                    du -sh ~/.m2/repository 2>/dev/null || echo "no ~/.m2/repository"
-                    ls ~/.m2/repository/org/springframework/boot/spring-boot-starter-parent/ 2>/dev/null || echo "spring-boot-starter-parent not in local repo"
-                    ls ~/.m2/repository/org/springframework/boot/spring-boot-dependencies/ 2>/dev/null || echo "spring-boot-dependencies not in local repo"
-            -   name: Install Frogbot (post-build scan)
-                if: matrix.os == 'ubuntu-latest'
-                shell: bash
-                run: |
-                    curl -fsSL -o "$RUNNER_TEMP/frogbot" "https://releases.jfrog.io/artifactory/frogbot/v3/3.7.0/frogbot-linux-amd64/frogbot"
-                    chmod +x "$RUNNER_TEMP/frogbot"
-                    echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-            -   name: Frogbot scan (post-build, Maven local repo populated)
-                if: matrix.os == 'ubuntu-latest'
-                # Non-blocking while we compare it with the pre-build scan; remove once the SBOMs match.
-                continue-on-error: true
-                shell: bash
-                env:
-                    JF_URL: ${{ secrets.FROGBOT_URL }}
-                    JF_ACCESS_TOKEN: ${{ secrets.FROGBOT_ACCESS_TOKEN }}
-                    JF_GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                    JF_GIT_PROVIDER: github
-                    JF_GIT_OWNER: ${{ github.repository_owner }}
-                    JF_GIT_REPO: ${{ github.event.repository.name }}
-                    JF_GIT_BASE_BRANCH: ${{ github.head_ref || github.ref_name }}
-                    JF_PROJECT_KEY: demo
-                    JFROG_CLI_LOG_LEVEL: DEBUG
-                run: frogbot scan-repository
