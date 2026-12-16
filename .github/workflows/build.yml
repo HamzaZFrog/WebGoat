@@ -30,7 +30,7 @@ jobs:
                 run: mvn -B dependency:resolve
             -   name: Install Frogbot
                 run: |
-                    curl -fsSL -o "$RUNNER_TEMP/frogbot" "https://releases.jfrog.io/artifactory/frogbot/v3/3.7.0/frogbot-linux-amd64/frogbot"
+                    curl -fsSL -o "$RUNNER_TEMP/frogbot" "https://releases.jfrog.io/artifactory/frogbot/v3/3.8.3/frogbot-linux-amd64/frogbot"
                     chmod +x "$RUNNER_TEMP/frogbot"
                     echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
             -   name: Scan repository
